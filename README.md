@@ -48,8 +48,10 @@ my-website/
 └── assets/
     ├── css/main.css    # 设计系统 + Prism 样式 + KaTeX 样式（字体内联，单文件）
     ├── js/
-    │   ├── main.js     # 主题 / 导航 / 菜单 + 片元着色器 demo + 首屏 3D 圆环面（合并）
-    │   └── article.js  # Markdown + LaTeX(KaTeX) + 代码高亮（Prism）渲染器
+    │   ├── main.js         # 主题 / 导航 / 菜单
+    │   ├── demo-shaders.js # 片元着色器 demo（流动噪声/光晕波纹/万花筒）
+    │   ├── demo-3d.js      # 首屏 3D 圆环面（Phong 光照 + 线框切换 + 拖拽）
+    │   └── article.js      # Markdown + LaTeX(KaTeX) + 代码高亮（Prism）渲染器
     └── vendor/
         └── vendor.min.js  # 本地化第三方库合并单文件（marked + Prism 全语言 + KaTeX）
 ```
