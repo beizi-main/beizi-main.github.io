@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebGL Demo · 我的技术主页</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap">
+      <a class="logo" href="index.html"><span class="tri"></span>Your Name.</a>
+      <button id="navToggle" aria-label="菜单">☰</button>
+      <div class="links">
+        <a href="index.html#articles"><span class="no">01</span>文章</a>
+        <a href="index.html#demos"><span class="no">02</span>Demo</a>
+        <a href="index.html#gallery"><span class="no">03</span>画廊</a>
+        <a href="resume.html"><span class="no">04</span>简历</a>
+        <a class="cta" href="index.html#contact">联系我 ↗</a>
+      </div>
+      <button id="themeToggle" aria-label="切换主题">🌙</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="section">
+      <h1 style="margin:40px 0 8px">WebGL 在线 Demo</h1>
+      <p class="section-sub">全部为原生 WebGL + GLSL 着色器，无任何第三方库。新增 demo：在 <code>assets/js/demo-shaders.js</code> 加一个工厂函数，再复制一个 demo-card 块。</p>
+
+      <div class="demo-card" style="margin-bottom:32px">
+        <canvas id="demo-flow"></canvas>
+        <div class="demo-info">
+          <div>
+            <h3>流动噪声 · Flow Field</h3>
+            <p>fbm 分形布朗运动驱动的流动渐变，沉浸式背景动画。</p>
+          </div>
+          <span class="tag">自动播放</span>
+        </div>
+      </div>
+
+      <div class="demo-card" id="demo-ripple" style="margin-bottom:32px">
+        <canvas id="canvas-ripple"></canvas>
+        <div class="demo-info">
+          <div>
+            <h3>交互光晕波纹 · Ripple Glow</h3>
+            <p>在画布上移动鼠标：光晕跟随指针，波纹向外扩散。</p>
+          </div>
+          <span class="tag warm">鼠标交互</span>
+        </div>
+      </div>
+
+      <div class="demo-card" id="demo-kaleido">
+        <canvas id="canvas-kaleido"></canvas>
+        <div class="demo-info">
+          <div>
+            <h3>分形万花筒 · Kaleido</h3>
+            <p>点击画布切换对称段数，观察迭代函数产生的分形结构。</p>
+          </div>
+          <span class="tag warm">点击交互</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>© <span id="year"></span> Your Name</span>
+    <span><a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:you@example.com">邮箱</a></span>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    demoFlow().attach(document.getElementById("demo-flow"));
+    demoRipple().attach(document.getElementById("canvas-ripple"));
+    demoKaleido().attach(document.getElementById("canvas-kaleido"));
+  </script>
+</body>
+</html>

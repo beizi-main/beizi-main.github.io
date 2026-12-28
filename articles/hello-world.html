@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>示例文章：纯静态可扩展架构 · 我的技术主页</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap">
+      <a class="logo" href="../index.html"><span class="tri"></span>Your Name.</a>
+      <button id="navToggle" aria-label="菜单">☰</button>
+      <div class="links">
+        <a href="../index.html#articles"><span class="no">01</span>文章</a>
+        <a href="../index.html#demos"><span class="no">02</span>Demo</a>
+        <a href="../index.html#gallery"><span class="no">03</span>画廊</a>
+        <a href="../resume.html"><span class="no">04</span>简历</a>
+        <a class="cta" href="../index.html#contact">联系我 ↗</a>
+      </div>
+      <button id="themeToggle" aria-label="切换主题">🌙</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <article class="article-body" style="padding-top:48px">
+      <h1>示例文章：用纯静态架构搭建可扩展的个人网站</h1>
+      <p class="article-meta">2026-12-28 · 标签：架构、模板 · <a href="../articles.html">← 返回文章列表</a></p>
+
+      <p>这是一篇模板文章。写新文章时：复制本文件为 <code>articles/你的文章名.html</code>，修改标题、meta 与正文，然后在 <code>articles.html</code> 与 <code>index.html</code> 的「最新文章」区各加一张卡片。</p>
+
+      <h2>为什么要零依赖</h2>
+      <p>纯静态站点没有构建链、没有 npm 依赖、没有安全更新负担：任何静态托管（GitHub Pages / Vercel / Netlify / 自建 nginx）拿走文件夹就能跑，十年后仍能打开。</p>
+
+      <h2>内容与模板分离</h2>
+      <p>所有页面共用 <code>assets/css/main.css</code> 设计系统。视觉改动只动 CSS，内容改动只动 HTML 正文，互不干扰。</p>
+
+      <h2>排版约定</h2>
+      <p>正文支持标准 HTML 排版，例如代码块：</p>
+      <pre><code>my-website/
+├── index.html          # 首页
+├── articles.html       # 文章列表
+├── articles/           # 每篇文章一个 HTML（含 template.html 模板）
+├── demos.html          # WebGL demo 集合
+├── gallery.html        # 图片/视频画廊
+├── resume.html         # 简历
+├── media/              # 图片与视频素材
+└── assets/
+    ├── css/main.css    # 设计系统
+    └── js/             # main.js + demo-shaders.js</code></pre>
+    </article>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>© <span id="year"></span> Your Name</span>
+    <span><a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:you@example.com">邮箱</a></span>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

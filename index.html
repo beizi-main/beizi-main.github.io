@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页 · 我的技术主页</title>
+  <meta name="description" content="技术文章、WebGL 在线 Demo、影像与简历的个人网站">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap">
+      <a class="logo" href="#home"><span class="tri"></span>Your Name.</a>
+      <button id="navToggle" aria-label="菜单">☰</button>
+      <div class="links">
+        <a href="#articles"><span class="no">01</span>文章</a>
+        <a href="#demos"><span class="no">02</span>Demo</a>
+        <a href="#gallery"><span class="no">03</span>画廊</a>
+        <a href="resume.html"><span class="no">04</span>简历</a>
+        <a class="cta" href="#contact">联系我 ↗</a>
+      </div>
+      <button id="themeToggle" aria-label="切换主题">🌙</button>
+    </nav>
+  </header>
+
+  <main class="wrap" id="home">
+    <!-- ============ 首屏：左介绍 / 右 WebGL 卡 ============ -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-card">
+          <p class="kicker">你好，我是</p>
+          <h1>你的名字</h1>
+          <p class="latin">Your Name<span class="dot">.</span></p>
+          <p class="role">软件工程师 · 在某公司做 Web / 图形开发。</p>
+          <p class="desc">
+            主要写前端与 WebGL 相关的代码，最近在折腾渲染与可视化。
+            这里放技术文章、在线 Demo，还有平时拍的照片。
+          </p>
+          <div class="btn-row">
+            <a class="btn solid" href="resume.html">工作经历 ↗</a>
+            <a class="btn" href="#articles">阅读文章 →</a>
+          </div>
+        </div>
+
+        <div class="demo-hero">
+          <div class="demo-top">
+            <span class="mono">01 / Torus · Phong Shading</span>
+            <span class="tri"></span>
+          </div>
+          <canvas id="torus-canvas"></canvas>
+          <div class="mode-toggle">
+            <button data-torus-mode="solid" class="on">材质</button>
+            <button data-torus-mode="wire">线框</button>
+          </div>
+          <div class="demo-foot">
+            <span class="t">圆环面 · 拖拽旋转，点击切换显示模式</span>
+            <span class="mono">WebGL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 当前状态条 -->
+      <div class="now-row">
+        <a class="now-pill" href="resume.html">
+          <span class="reddot"></span>
+          <span>
+            <span class="where">Current Team</span><br>
+            <span class="what">某公司 · Web 工程师</span>
+          </span>
+          <span class="arrow">↗</span>
+        </a>
+        <div class="now-links">
+          <a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="mailto:you@example.com">Email ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 01 文章 ============ -->
+    <section class="section" id="articles">
+      <div class="sec-head">
+        <span class="idx">01 /</span><h2>文章</h2>
+        <span class="tail mono"><a href="articles.html">全部文章 ↗</a></span>
+      </div>
+      <p class="sec-sub">关于工程实践、图形学与效率工具的写作。</p>
+
+      <div class="filter-bar">
+        <button class="pill on" data-cat="all">全部</button>
+        <button class="pill" data-cat="render">渲染与图形</button>
+        <button class="pill" data-cat="web">Web 工程</button>
+        <button class="pill" data-cat="note">学习笔记</button>
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input id="artSearch" type="search" placeholder="搜索标题或摘要">
+        </div>
+      </div>
+      <p class="count-line" id="artCount"></p>
+
+      <div class="art-grid" id="artGrid">
+        <!-- 新文章：复制 articles/template.html，然后在这里加一张卡片 -->
+        <a class="art-card" href="article.html?p=hello-world" data-cat="web"
+           data-title="示例文章：Markdown + LaTeX + 代码段" data-text="写作 模板 markdown latex 代码">
+          <h3>示例文章：Markdown + LaTeX + 代码段</h3>
+          <p>演示文章页的 Markdown 排版、行内/块级 LaTeX 公式，以及 js / glsl / bash / python 代码高亮。</p>
+          <div class="meta"><time>2026-12-28</time><span class="cat">写作 · 模板</span></div>
+        </a>
+        <a class="art-card" href="article.html?p=template" data-cat="render"
+           data-title="示例占位：WebGL 渲染管线入门（待写）" data-text="渲染 webgl 图形">
+          <h3>示例占位：WebGL 渲染管线入门（待写）</h3>
+          <p>这是占位卡片：复制后改成你的真实文章。删除本卡片时同步删除 data-* 属性即可。</p>
+          <div class="meta"><time>2026-12-01</time><span class="cat">渲染与图形</span></div>
+        </a>
+        <a class="art-card" href="article.html?p=template" data-cat="note"
+           data-title="示例占位：GLSL 着色器学习笔记（待写）" data-text="glsl 着色器 笔记">
+          <h3>示例占位：GLSL 着色器学习笔记（待写）</h3>
+          <p>占位卡片：示例文章卡的搜索 / 筛选都是前端本地实现的，可直接体验。</p>
+          <div class="meta"><time>2026-11-20</time><span class="cat">学习笔记</span></div>
+        </a>
+      </div>
+
+      <div class="more-row">
+        <span>共 <span id="artTotal">3</span> 篇</span>
+        <a class="btn" href="articles.html">更多文章 · 在文章页 ↗</a>
+      </div>
+    </section>
+
+    <!-- ============ 02 WebGL Demo ============ -->
+    <section class="section" id="demos">
+      <div class="sec-head">
+        <span class="idx">02 /</span><h2>WebGL Demo</h2>
+        <span class="tail mono"><a href="demos.html">Demo 列表 ↗</a></span>
+      </div>
+      <p class="sec-sub">原生 WebGL + GLSL，无任何第三方库。下面两个可直接在首页交互。</p>
+
+      <div class="demo-grid">
+        <div class="demo-tile">
+          <canvas id="tile-ripple"></canvas>
+          <div class="info"><h3>交互光晕波纹</h3><span class="tag">鼠标交互</span></div>
+        </div>
+        <div class="demo-tile">
+          <canvas id="tile-kaleido"></canvas>
+          <div class="info"><h3>分形万花筒</h3><span class="tag">点击交互</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 画廊 ============ -->
+    <section class="section" id="gallery">
+      <div class="sec-head">
+        <span class="idx">03 /</span><h2>画廊</h2>
+        <span class="tail mono">Photos &amp; Videos</span>
+      </div>
+      <p class="sec-sub">平时拍的照片和录的短片。把素材放进 media/，在 gallery.html 替换占位。</p>
+      <a class="band" href="gallery.html">
+        <div class="thumb-row">
+          <span class="t" style="background:linear-gradient(135deg,#40536b,#6b5a40)"></span>
+          <span class="t" style="background:linear-gradient(135deg,#6b4040,#6b6240)"></span>
+          <span class="t" style="background:linear-gradient(135deg,#406b52,#40526b)"></span>
+          <span class="t" style="background:linear-gradient(135deg,#5a406b,#406b6b)"></span>
+        </div>
+        查看画廊
+        <span class="arrow">↗</span>
+      </a>
+    </section>
+  </main>
+
+  <!-- ============ 04 联系方式（深色大容器 + 页脚） ============ -->
+  <footer class="contact" id="contact">
+    <div class="wrap">
+      <span class="mono idx2">04 / 联系方式</span>
+      <h2>想聊聊？随时联系。</h2>
+      <p>
+        对文章内容有疑问、想讨论图形与 Web 技术，或者有合作意向，都欢迎写信。
+        我一般会在两天内回复。
+      </p>
+      <div class="c-links">
+        <a href="mailto:you@example.com">Email ↗</a>
+        <a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="resume.html">查看简历 ↗</a>
+      </div>
+      <div class="foot">
+        <span>© <span id="year"></span> Your Name</span>
+        <span>
+          <a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="mailto:you@example.com">Email</a> ·
+          <a href="#home">回到顶部 ↑</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    HeroTorus.attach(document.getElementById("torus-canvas"));
+    demoRipple().attach(document.getElementById("tile-ripple"));
+    demoKaleido().attach(document.getElementById("tile-kaleido"));
+
+    // ---- 文章筛选 + 搜索（纯前端本地实现） ----
+    (function () {
+      var cards = Array.prototype.slice.call(document.querySelectorAll("#artGrid .art-card"));
+      var pills = document.querySelectorAll(".filter-bar .pill");
+      var search = document.getElementById("artSearch");
+      var count = document.getElementById("artCount");
+      var cat = "all", kw = "";
+
+      function apply() {
+        var n = 0;
+        cards.forEach(function (c) {
+          var okCat = cat === "all" || c.getAttribute("data-cat") === cat;
+          var okKw = !kw ||
+            (c.getAttribute("data-title") || "").indexOf(kw) >= 0 ||
+            (c.getAttribute("data-text") || "").indexOf(kw) >= 0;
+          var show = okCat && okKw;
+          c.style.display = show ? "" : "none";
+          if (show) n++;
+        });
+        count.textContent = n + " 篇文章";
+      }
+      pills.forEach(function (p) {
+        p.addEventListener("click", function () {
+          pills.forEach(function (x) { x.classList.toggle("on", x === p); });
+          cat = p.getAttribute("data-cat"); apply();
+        });
+      });
+      search.addEventListener("input", function () { kw = search.value.trim(); apply(); });
+      apply();
+    })();
+  </script>
+</body>
+</html>

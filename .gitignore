@@ -1,0 +1,6 @@
+# 本地检查截图等临时产物不入库
+_check*.png
+_ref*.png
+# 诊断产物
+dummy.bin
+push_verbose.log

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章 · 我的技术主页</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap">
+      <a class="logo" href="index.html"><span class="tri"></span>Your Name.</a>
+      <button id="navToggle" aria-label="菜单">☰</button>
+      <div class="links">
+        <a href="index.html#articles"><span class="no">01</span>文章</a>
+        <a href="index.html#demos"><span class="no">02</span>Demo</a>
+        <a href="index.html#gallery"><span class="no">03</span>画廊</a>
+        <a href="resume.html"><span class="no">04</span>简历</a>
+        <a class="cta" href="index.html#contact">联系我 ↗</a>
+      </div>
+      <button id="themeToggle" aria-label="切换主题">🌙</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="section">
+      <h1 class="page-title">技术文章</h1>
+      <p class="section-sub">
+        文章用 Markdown 写，支持 LaTeX 公式与代码高亮。新增文章：把 <code>articles/template.md</code> 复制为
+        <code>articles/你的文章.md</code>，写好后在下面加一张卡片，链接到 <code>article.html?p=你的文章</code>。
+      </p>
+      <div class="art-grid">
+        <a class="art-card" href="article.html?p=hello-world">
+          <h3>示例文章：Markdown + LaTeX + 代码段</h3>
+          <p>演示文章页的 Markdown 排版、$E=mc^2$ 这类行内/块级公式，以及 js / glsl / bash / python 代码高亮。</p>
+          <div class="meta"><time>2026-12-28</time><span class="cat">写作 · 模板</span></div>
+        </a>
+        <a class="art-card" href="article.html?p=template">
+          <h3>文章模板（复制这篇开始写）</h3>
+          <p>带 frontmatter 的最小骨架：标题、日期、标签、小节、代码块、公式块都有了。</p>
+          <div class="meta"><time>2026-12-28</time><span class="cat">模板</span></div>
+        </a>
+        <!-- 新文章卡片加在这里 -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>© <span id="year"></span> Your Name</span>
+    <span><a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:you@example.com">邮箱</a></span>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

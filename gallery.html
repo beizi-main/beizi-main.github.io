@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>画廊 · 我的技术主页</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap">
+      <a class="logo" href="index.html"><span class="tri"></span>Your Name.</a>
+      <button id="navToggle" aria-label="菜单">☰</button>
+      <div class="links">
+        <a href="index.html#articles"><span class="no">01</span>文章</a>
+        <a href="index.html#demos"><span class="no">02</span>Demo</a>
+        <a href="index.html#gallery"><span class="no">03</span>画廊</a>
+        <a href="resume.html"><span class="no">04</span>简历</a>
+        <a class="cta" href="index.html#contact">联系我 ↗</a>
+      </div>
+      <button id="themeToggle" aria-label="切换主题">🌙</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="section">
+      <h1 style="margin:40px 0 8px">画廊</h1>
+      <p class="section-sub">图片与视频作品。用法：把文件放进 <code>media/</code> 目录，然后把下方占位 <code>&lt;figure&gt;</code> 换成对应的 <code>&lt;img src="media/你的图片"&gt;</code> 或 <code>&lt;video controls src="media/你的视频"&gt;</code>。</p>
+
+      <div class="gallery-grid">
+        <!-- 示例 A：图片条目（把 ph 换成 img）
+        <figure>
+          <img src="media/photo-01.jpg" alt="描述" loading="lazy">
+          <figcaption>作品标题 · 2026</figcaption>
+        </figure>
+        -->
+        <!-- 示例 B：视频条目
+        <figure>
+          <video controls preload="metadata" src="media/demo-clip.mp4"></video>
+          <figcaption>短片标题 · 2026</figcaption>
+        </figure>
+        -->
+
+        <figure>
+          <div class="ph p1">media/photo-01<br>（替换为真实图片）</div>
+          <figcaption>占位 · 截图 / 摄影作品 1</figcaption>
+        </figure>
+        <figure>
+          <div class="ph p2">media/photo-02<br>（替换为真实图片）</div>
+          <figcaption>占位 · 截图 / 摄影作品 2</figcaption>
+        </figure>
+        <figure>
+          <div class="ph p3">media/clip-01.mp4<br>（替换为真实视频）</div>
+          <figcaption>占位 · 视频 1</figcaption>
+        </figure>
+        <figure>
+          <div class="ph p4">media/photo-03<br>（替换为真实图片）</div>
+          <figcaption>占位 · 截图 / 摄影作品 3</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>© <span id="year"></span> Your Name</span>
+    <span><a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:you@example.com">邮箱</a></span>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
