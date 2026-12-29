@@ -1,0 +1,36 @@
+README.md
+  h_489f079bffcb14 3-4,7,43,72,132
+articles/hello-world.html
+  h_489f079bffcb14 45
+articles/hello-world.md
+  h_489f079bffcb14 34
+assets/articles-data.js
+  h_489f079bffcb14 3
+assets/css/main.css
+  h_489f079bffcb14 138
+assets/js/demo-3d.js
+  h_489f079bffcb14 2,52-87,91-93,96-113,117-155,157-172,200,214-240
+assets/js/demo-shaders.js
+  h_489f079bffcb14 2,6-22,27-33,35-39,42-52,54,57-58,65-74,77-80,93-99,101-108,111-113,121-122,124,133-137,139-158,161-178,190,194-207,209
+assets/vendor/prism-all.min.js
+  h_489f079bffcb14 1,17-29
+demos.html
+  h_489f079bffcb14 6,28-29
+index.html
+  h_489f079bffcb14 7,28,37,58,109-110,128,131,134
+resume.html
+  h_489f079bffcb14 38,69
+tools/publish-api.js
+  h_489f079bffcb14 110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "7663fa404b4a7a84356adc7e0fa221650a37cc2acf8dcb62df8bd1050a6bd33a",
+  "prompts": {},
+  "humans": {
+    "h_489f079bffcb14": {
+      "author": "j30088361 <jiguowei5@h-partners.com>"
+    }
+  }
+}
