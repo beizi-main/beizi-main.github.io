@@ -1,0 +1,76 @@
+README.md
+  h_489f079bffcb14 3-4,7,29,43,49,51,53-56,72,132
+article.html
+  h_489f079bffcb14 9-16,51-67
+articles/hello-world.html
+  h_489f079bffcb14 45
+articles/hello-world.md
+  h_489f079bffcb14 34
+assets/articles-data.js
+  h_489f079bffcb14 3
+assets/css/katex-core.css
+  h_489f079bffcb14 1
+assets/css/katex-fonts-1.css
+  h_489f079bffcb14 1-2
+assets/css/katex-fonts-2.css
+  h_489f079bffcb14 1-2
+assets/css/katex-fonts-3.css
+  h_489f079bffcb14 1-3
+assets/css/katex-fonts-4.css
+  h_489f079bffcb14 1-3
+assets/css/katex-fonts-5.css
+  h_489f079bffcb14 1-3
+assets/css/katex-fonts-6.css
+  h_489f079bffcb14 1-4
+assets/css/katex-fonts-7.css
+  h_489f079bffcb14 1-3
+assets/css/main.css
+  h_489f079bffcb14 138,393-394
+assets/js/article.js
+  h_489f079bffcb14 4,109,149-158
+assets/js/demo-3d.js
+  h_489f079bffcb14 2,52-87,91-93,96-113,117-128,130-172,200,214-240
+assets/js/demo-shaders.js
+  h_489f079bffcb14 2,6-22,27-33,35-39,42-52,54,57-58,65-74,77-80,93-99,101-108,111-113,121-122,124,133-137,139-158,161-178,190,194-207,209
+assets/js/main.js
+  h_489f079bffcb14 1
+assets/vendor/auto-render.min.js
+  h_489f079bffcb14 1
+assets/vendor/katex/katex-part1.js
+  h_489f079bffcb14 1
+assets/vendor/katex/katex-part2.js
+  h_489f079bffcb14 1
+assets/vendor/katex/katex-part3.js
+  h_489f079bffcb14 1
+assets/vendor/katex/katex-part4.js
+  h_489f079bffcb14 1
+assets/vendor/katex/katex-part5.js
+  h_489f079bffcb14 1
+assets/vendor/katex/katex-part6.js
+  h_489f079bffcb14 1
+assets/vendor/katex/katex-part7.js
+  h_489f079bffcb14 1
+assets/vendor/prism-all.min.js
+  h_489f079bffcb14 1,17-29
+demos.html
+  h_489f079bffcb14 6,28-29
+index.html
+  h_489f079bffcb14 7,28,37,58,109-110,128,131,134
+resume.html
+  h_489f079bffcb14 38,69
+tools/inline-katex-fonts.js
+  h_489f079bffcb14 1-19
+tools/publish-api.js
+  h_489f079bffcb14 1-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "b0f233ae9afd8709bda1da23357a43ca49ec7913c76eef16a983d1e6e3f1df81",
+  "prompts": {},
+  "humans": {
+    "h_489f079bffcb14": {
+      "author": "j30088361 <jiguowei5@h-partners.com>"
+    }
+  }
+}
