@@ -107,7 +107,7 @@ function api(method, apiPath, body) {
     console.log("新 tree:", newTree.sha);
 
     const commit = api("POST", `/repos/${OWNER}/${REPO}/git/commits`, {
-      message: "feat: 整站上传（v2 编辑部风格 + Markdown/LaTeX(KaTeX) 文章 + WebGL demo）",
+      message: "feat: 整站上传（v2 编辑部风格 + Markdown/LaTeX(KaTeX) 文章 + WebGPU demo）",
       tree: newTree.sha,
       parents: [parentSha]
     });

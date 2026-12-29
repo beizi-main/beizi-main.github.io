@@ -1,94 +1,83 @@
 /* =========================================================
-   demo-shaders.js — 原生 WebGL 着色器 demo（零依赖，不引 Three.js）
+   demo-shaders.js — 原生 WebGPU 着色器 demo（零依赖，不引 Three.js）
    每个工厂函数返回 { attach(canvas), detach() }
    ========================================================= */
 
-/** 通用：创建 WebGL 上下文与 program */
-function createGL(canvas, fragSrc) {
-  var gl = canvas.getContext("webgl", { antialias: true });
-  if (!gl) return null;
-
-  var vsrc = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
-  function sh(type, src) {
-    var s = gl.createShader(type);
-    gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(s)); return null;
-    }
-    return s;
-  }
-  var vs = sh(gl.VERTEX_SHADER, vsrc), fs = sh(gl.FRAGMENT_SHADER, fragSrc);
-  if (!vs || !fs) return null;
-  var prog = gl.createProgram();
-  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  var buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
-  var loc = gl.getAttribLocation(prog, "p");
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  return { gl: gl, prog: prog };
-}
+/** 共用 WGSL：uniform 布局 + 全屏三角形顶点着色器
+ *  Uniforms 布局（32 字节）：t 0, seed 4, res 8..15, mouse 16..23, _pad 24..31 */
+var WGSL_COMMON = [
+  "struct Uniforms {",
+  "  t: f32, seed: f32,",
+  "  res: vec2<f32>,",
+  "  mouse: vec2<f32>,",
+  "  _pad: vec2<f32>,",
+  "};",
+  "@group(0) @binding(0) var<uniform> uni: Uniforms;",
+  "",
+  "@vertex fn vs(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4<f32> {",
+  "  var p = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0));",
+  "  return vec4<f32>(p[vi], 0.0, 1.0);",
+  "}",
+  ""
+].join("\n");
 
 /** demo1：流动渐变噪声 — 沉浸式背景动画 */
 function demoFlow() {
   var frag = [
-    "precision highp float;",
-    "uniform float t; uniform vec2 res;",
-    "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
-    "float noise(vec2 p){",
-    "  vec2 i = floor(p), f = fract(p);",
-    "  vec2 u = f * f * (3.0 - 2.0 * f);",
-    "  return mix(mix(hash(i), hash(i + vec2(1,0)), u.x),",
-    "             mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), u.x), u.y);",
+    "fn hash(p: vec2<f32>) -> f32 { return fract(sin(dot(p, vec2<f32>(127.1, 311.7))) * 43758.5453); }",
+    "fn noise(p: vec2<f32>) -> f32 {",
+    "  let i = floor(p);",
+    "  let f = fract(p);",
+    "  let uu = f * f * (3.0 - 2.0 * f);",
+    "  return mix(mix(hash(i), hash(i + vec2<f32>(1.0, 0.0)), uu.x),",
+    "             mix(hash(i + vec2<f32>(0.0, 1.0)), hash(i + vec2<f32>(1.0, 1.0)), uu.x), uu.y);",
     "}",
-    "float fbm(vec2 p){",
-    "  float v = 0.0, a = 0.5;",
-    "  for (int i = 0; i < 5; i++){ v += a * noise(p); p *= 2.0; a *= 0.5; }",
+    "fn fbm(p0: vec2<f32>) -> f32 {",
+    "  var p = p0;",
+    "  var v = 0.0;",
+    "  var a = 0.5;",
+    "  for (var i = 0; i < 5; i = i + 1) { v = v + a * noise(p); p = p * 2.0; a = a * 0.5; }",
     "  return v;",
     "}",
-    "void main(){",
-    "  vec2 uv = gl_FragCoord.xy / res;",
-    "  vec2 q = uv * 3.0;",
-    "  q += vec2(fbm(q + t * 0.15), fbm(q + 5.2 + t * 0.12));",
-    "  float f = fbm(q + t * 0.1);",
-    "  vec3 c1 = vec3(0.05, 0.12, 0.28);",
-    "  vec3 c2 = vec3(0.25, 0.45, 0.85);",
-    "  vec3 c3 = vec3(0.65, 0.50, 0.95);",
-    "  vec3 col = mix(c1, c2, smoothstep(0.2, 0.7, f));",
+    "@fragment fn fs(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {",
+    "  let uv = vec2<f32>(pos.x, uni.res.y - pos.y) / uni.res;",
+    "  var q = uv * 3.0;",
+    "  let q1 = q + vec2<f32>(uni.t * 0.15, uni.t * 0.15);",
+    "  let q2 = q + vec2<f32>(5.2 + uni.t * 0.12, 5.2 + uni.t * 0.12);",
+    "  q = q + vec2<f32>(fbm(q1), fbm(q2));",
+    "  let f = fbm(q + vec2<f32>(uni.t * 0.1, uni.t * 0.1));",
+    "  let c1 = vec3<f32>(0.05, 0.12, 0.28);",
+    "  let c2 = vec3<f32>(0.25, 0.45, 0.85);",
+    "  let c3 = vec3<f32>(0.65, 0.50, 0.95);",
+    "  var col = mix(c1, c2, smoothstep(0.2, 0.7, f));",
     "  col = mix(col, c3, smoothstep(0.65, 1.0, f) * 0.7);",
-    "  gl_FragColor = vec4(col, 1.0);",
+    "  return vec4<f32>(col, 1.0);",
     "}"
   ].join("\n");
-  return makeRunner(frag, ["t", "res"], function (u, gl, canvas, now) {
-    gl.uniform1f(u.t, now * 0.001);
-    gl.uniform2f(u.res, canvas.width, canvas.height);
+  return makeRunner(frag, function (d, canvas) {
+    d[2] = canvas.width; d[3] = canvas.height;
   });
 }
 
 /** demo2：鼠标交互光晕 + 波纹（把 pointer 传进着色器） */
 function demoRipple() {
   var frag = [
-    "precision highp float;",
-    "uniform float t; uniform vec2 res; uniform vec2 mouse;",
-    "void main(){",
-    "  vec2 uv = gl_FragCoord.xy / res;",
-    "  vec2 m = mouse / res;",
-    "  float d = distance(uv, vec2(m.x, 1.0 - m.y));",
-    "  float glow = 0.06 / (d * d + 0.015);",
-    "  float ripple = sin(d * 60.0 - t * 3.0) * exp(-d * 5.0) * 0.5;",
-    "  vec3 base = mix(vec3(0.03,0.05,0.10), vec3(0.10,0.16,0.30), uv.y);",
-    "  vec3 glowC = mix(vec3(0.3,0.6,1.0), vec3(0.7,0.5,1.0), uv.x);",
-    "  vec3 col = base + glowC * glow * 0.55 + glowC * ripple * 0.4;",
-    "  gl_FragColor = vec4(col, 1.0);",
+    "@fragment fn fs(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {",
+    "  let uv = vec2<f32>(pos.x, uni.res.y - pos.y) / uni.res;",
+    "  let m = uni.mouse / uni.res;",
+    "  let d = distance(uv, vec2<f32>(m.x, 1.0 - m.y));",
+    "  let glow = 0.06 / (d * d + 0.015);",
+    "  let ripple = sin(d * 60.0 - uni.t * 3.0) * exp(-d * 5.0) * 0.5;",
+    "  let base = mix(vec3<f32>(0.03, 0.05, 0.10), vec3<f32>(0.10, 0.16, 0.30), uv.y);",
+    "  let glowC = mix(vec3<f32>(0.3, 0.6, 1.0), vec3<f32>(0.7, 0.5, 1.0), uv.x);",
+    "  let col = base + glowC * glow * 0.55 + glowC * ripple * 0.4;",
+    "  return vec4<f32>(col, 1.0);",
     "}"
   ].join("\n");
-  var runner = makeRunner(frag, ["t", "res", "mouse"], function (u, gl, canvas, now) {
-    gl.uniform1f(u.t, now * 0.001);
-    gl.uniform2f(u.res, canvas.width, canvas.height);
-    gl.uniform2f(u.mouse, runner._mx || canvas.width / 2, runner._my || canvas.height / 2);
+  var runner = makeRunner(frag, function (d, canvas) {
+    d[2] = canvas.width; d[3] = canvas.height;
+    d[4] = runner._mx || canvas.width / 2;
+    d[5] = runner._my || canvas.height / 2;
   });
   runner.onPointer = function (e) {
     var r = e.target.getBoundingClientRect();
@@ -101,29 +90,27 @@ function demoRipple() {
 /** demo3：旋转的分形万花筒（点击切换形态） */
 function demoKaleido() {
   var frag = [
-    "precision highp float;",
-    "uniform float t; uniform vec2 res; uniform float seed;",
-    "void main(){",
-    "  vec2 uv = (gl_FragCoord.xy - 0.5 * res) / min(res.x, res.y);",
-    "  float r = length(uv);",
-    "  float ang = atan(uv.y, uv.x) + t * 0.15;",
-    "  float k = 6.0 + floor(seed);",           // 镜像段数随点击变化
-    "  ang = mod(ang, 6.2832 / k);",
+    "@fragment fn fs(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {",
+    "  let uv = (pos.xy - 0.5 * uni.res) / min(uni.res.x, uni.res.y);",
+    "  let r = length(uv);",
+    "  var ang = atan2(uv.y, uv.x) + uni.t * 0.15;",
+    "  let k = 6.0 + floor(uni.seed);",              // 镜像段数随点击变化
+    "  let seg = 6.2832 / k;",
+    "  ang = ang - seg * floor(ang / seg);",
     "  ang = abs(ang - 3.1416 / k);",
-    "  vec2 m = vec2(cos(ang), sin(ang)) * r;",
-    "  float s = sin(m.x * 24.0 + t * 1.2) * sin(m.y * 24.0 - t * 0.9);",
-    "  float rings = sin(r * 30.0 - t * 2.0);",
-    "  float v = s * rings;",                   // -1..1 镜像条纹 × 环形波
-    "  vec3 col = mix(vec3(0.03, 0.06, 0.14), vec3(0.35, 0.60, 1.00), 0.5 + 0.5 * v);",
-    "  col = mix(col, vec3(0.80, 0.50, 1.00), smoothstep(0.25, 0.9, r) * (0.5 + 0.5 * v) * 0.6);",
-    "  col *= 1.0 - 0.55 * smoothstep(0.55, 1.15, r);",  // 暗角聚焦中心
-    "  gl_FragColor = vec4(col, 1.0);",
+    "  let m = vec2<f32>(cos(ang), sin(ang)) * r;",
+    "  let s = sin(m.x * 24.0 + uni.t * 1.2) * sin(m.y * 24.0 - uni.t * 0.9);",
+    "  let rings = sin(r * 30.0 - uni.t * 2.0);",
+    "  let v = s * rings;",                          // -1..1 镜像条纹 × 环形波
+    "  var col = mix(vec3<f32>(0.03, 0.06, 0.14), vec3<f32>(0.35, 0.60, 1.00), 0.5 + 0.5 * v);",
+    "  col = mix(col, vec3<f32>(0.80, 0.50, 1.00), smoothstep(0.25, 0.9, r) * (0.5 + 0.5 * v) * 0.6);",
+    "  col = col * (1.0 - 0.55 * smoothstep(0.55, 1.15, r));",  // 暗角聚焦中心
+    "  return vec4<f32>(col, 1.0);",
     "}"
   ].join("\n");
-  var runner = makeRunner(frag, ["t", "res", "seed"], function (u, gl, canvas, now) {
-    gl.uniform1f(u.t, now * 0.001);
-    gl.uniform2f(u.res, canvas.width, canvas.height);
-    gl.uniform1f(u.seed, runner._seed || 0);
+  var runner = makeRunner(frag, function (d, canvas) {
+    d[1] = runner._seed || 0;
+    d[2] = canvas.width; d[3] = canvas.height;
   });
   runner.onPointer = function () {
     runner._seed = ((runner._seed || 0) + 1) % 6; // 点击切换对称段数
@@ -131,10 +118,10 @@ function demoKaleido() {
   return runner;
 }
 
-/** 动画循环骨架：处理 DPR、resize、指针事件 */
-function makeRunner(frag, uniformNames, setUniforms) {
+/** 动画循环骨架：处理 DPR、resize、指针事件（WebGPU 版） */
+function makeRunner(frag, setUniforms) {
   var state = { _runner: null, onPointer: null };
-  var raf = null, ctx = null;
+  var raf = null, cleanup = null;
 
   function sizeCanvas(canvas) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -143,16 +130,52 @@ function makeRunner(frag, uniformNames, setUniforms) {
     canvas.height = Math.max(1, rect.height * dpr);
   }
 
-  state.attach = function (canvas) {
+  function fallback(canvas) {
+    canvas.replaceWith(Object.assign(document.createElement("p"), { textContent: "当前浏览器不支持 WebGPU" }));
+  }
+
+  function start(canvas, device) {
     sizeCanvas(canvas);
-    ctx = createGL(canvas, frag);
-    if (!ctx) { canvas.replaceWith(Object.assign(document.createElement("p"), { textContent: "当前浏览器不支持 WebGL" })); return; }
-    var u = {};
-    uniformNames.forEach(function (n) { u[n] = ctx.gl.getUniformLocation(ctx.prog, n); });
+    var context = canvas.getContext("webgpu");
+    if (!context) { fallback(canvas); return; }
+    var format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device: device, format: format, alphaMode: "opaque" });
+
+    var module = device.createShaderModule({ code: WGSL_COMMON + frag });
+    var pipeline = device.createRenderPipeline({
+      layout: "auto",
+      vertex: { module: module, entryPoint: "vs" },
+      fragment: { module: module, entryPoint: "fs", targets: [{ format: format }] },
+      primitive: { topology: "triangle-list" }
+    });
+
+    // uniform：8 个 float = 32 字节（t, seed, res, mouse）
+    var uniBuf = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    var uniData = new Float32Array(8);
+    var bindGroup = device.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: [{ binding: 0, resource: { buffer: uniBuf } }]
+    });
 
     function frame(now) {
-      setUniforms(u, ctx.gl, canvas, now);
-      ctx.gl.drawArrays(ctx.gl.TRIANGLES, 0, 3);
+      uniData[0] = now * 0.001;
+      setUniforms(uniData, canvas);
+      device.queue.writeBuffer(uniBuf, 0, uniData);
+
+      var encoder = device.createCommandEncoder();
+      var pass = encoder.beginRenderPass({
+        colorAttachments: [{
+          view: context.getCurrentTexture().createView(),
+          clearValue: { r: 0, g: 0, b: 0, a: 1 },
+          loadOp: "clear", storeOp: "store"
+        }]
+      });
+      pass.setPipeline(pipeline);
+      pass.setBindGroup(0, bindGroup);
+      pass.draw(3);
+      pass.end();
+      device.queue.submit([encoder.finish()]);
+
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
@@ -164,11 +187,25 @@ function makeRunner(frag, uniformNames, setUniforms) {
       canvas.addEventListener("pointermove", function (e) { state.onPointer(e); });
       canvas.addEventListener("pointerdown", function (e) { state.onPointer(e); });
     }
-    state._cleanup = function () {
+    cleanup = function () {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
     };
+  }
+
+  state.attach = function (canvas) {
+    if (!navigator.gpu) { fallback(canvas); return; }
+    navigator.gpu.requestAdapter().then(function (adapter) {
+      if (!adapter) return null;
+      return adapter.requestDevice();
+    }).then(function (device) {
+      if (!device) { fallback(canvas); return; }
+      start(canvas, device);
+    }).catch(function (err) {
+      console.error("[demo-shaders] WebGPU 初始化失败：", err);
+      fallback(canvas);
+    });
   };
-  state.detach = function () { if (state._cleanup) state._cleanup(); };
+  state.detach = function () { if (cleanup) cleanup(); };
   return state;
 }

@@ -31,7 +31,7 @@ console.log(fib(10)); // 55
 ```
 
 ```glsl
-// GLSL：和本站 WebGL demo 呼应
+// GLSL 片段（本站 demo 已迁移到 WebGPU + WGSL）
 precision highp float;
 uniform float t;
 void main() {

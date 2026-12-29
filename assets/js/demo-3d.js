@@ -1,5 +1,5 @@
 /* =========================================================
-   demo-3d.js — 首屏 WebGL 3D 展示卡（原生 WebGL，零依赖）
+   demo-3d.js — 首屏 WebGPU 3D 展示卡（原生 WebGPU + WGSL，零依赖）
    参数化圆环面 · Phong 光照 · 材质/线框切换 · 拖拽旋转 + 惯性
    ========================================================= */
 var HeroTorus = (function () {
@@ -49,64 +49,127 @@ var HeroTorus = (function () {
     };
   }
 
-  var VSH = [
-    "attribute vec3 p; attribute vec3 n;",
-    "uniform mat4 mvp; uniform mat4 model;",
-    "varying vec3 vn;",
-    "void main(){",
-    "  gl_Position = mvp * vec4(p, 1.0);",
-    "  vn = mat3(model[0].xyz, model[1].xyz, model[2].xyz) * n;",
+  // ---------- WGSL：Phong 光照 + 线框标记 ----------
+  // Uniforms 布局（160 字节）：mvp 0..63，model 64..127，wire 128，_pad 144..159
+  var WGSL = [
+    "struct Uniforms {",
+    "  mvp: mat4x4<f32>,",
+    "  model: mat4x4<f32>,",
+    "  wire: f32,",
+    "  _pad: vec3<f32>,",
+    "};",
+    "@group(0) @binding(0) var<uniform> uni: Uniforms;",
+    "",
+    "struct VOut {",
+    "  @builtin(position) position: vec4<f32>,",
+    "  @location(0) vn: vec3<f32>,",
+    "};",
+    "",
+    "@vertex fn vs(@location(0) p: vec3<f32>, @location(1) n: vec3<f32>) -> VOut {",
+    "  var o: VOut;",
+    "  o.position = uni.mvp * vec4<f32>(p, 1.0);",
+    "  o.vn = mat3x3<f32>(uni.model[0].xyz, uni.model[1].xyz, uni.model[2].xyz) * n;",
+    "  return o;",
+    "}",
+    "",
+    "@fragment fn fs(inp: VOut) -> @location(0) vec4<f32> {",
+    "  if (uni.wire > 0.5) { return vec4<f32>(0.92, 0.30, 0.22, 1.0); }",   // 线框 = 红色
+    "  let N = normalize(inp.vn);",
+    "  let L = normalize(vec3<f32>(0.45, 0.8, 0.6));",
+    "  let V = normalize(vec3<f32>(0.0, 0.35, 1.0));",
+    "  let diff = max(dot(N, L), 0.0);",
+    "  let H = normalize(L + V);",
+    "  let spec = pow(max(dot(N, H), 0.0), 42.0);",
+    "  let base = vec3<f32>(0.78, 0.80, 0.84);",                              // 银灰金属
+    "  let amb = base * 0.30 * (0.7 + 0.3 * N.y);",
+    "  var col = amb + base * diff * 0.85 + vec3<f32>(1.0, 1.0, 1.0) * spec * 0.9;",
+    "  col = pow(col, vec3<f32>(1.0 / 1.9));",                                // gamma 提亮
+    "  return vec4<f32>(col, 1.0);",
     "}"
   ].join("\n");
 
-  var FSH = [
-    "precision highp float;",
-    "varying vec3 vn;",
-    "uniform float wire;",
-    "void main(){",
-    "  if (wire > 0.5) { gl_FragColor = vec4(0.92, 0.30, 0.22, 1.0); return; }", // 线框 = 红色
-    "  vec3 N = normalize(vn);",
-    "  vec3 L = normalize(vec3(0.45, 0.8, 0.6));",
-    "  vec3 V = normalize(vec3(0.0, 0.35, 1.0));",
-    "  float diff = max(dot(N, L), 0.0);",
-    "  vec3 H = normalize(L + V);",
-    "  float spec = pow(max(dot(N, H), 0.0), 42.0);",
-    "  vec3 base = vec3(0.78, 0.80, 0.84);",                                    // 银灰金属
-    "  vec3 amb = base * 0.30 * (0.7 + 0.3 * N.y);",
-    "  vec3 col = amb + base * diff * 0.85 + vec3(1.0) * spec * 0.9;",
-    "  col = pow(col, vec3(1.0 / 1.9));",                                       // gamma 提亮
-    "  gl_FragColor = vec4(col, 1.0);",
-    "}"
-  ].join("\n");
+  function fallback(canvas) {
+    canvas.replaceWith(Object.assign(document.createElement("p"), { textContent: "当前浏览器不支持 WebGPU" }));
+  }
 
   function attach(canvas) {
-    var gl = canvas.getContext("webgl", { antialias: true, alpha: true });
-    if (!gl) { canvas.replaceWith(Object.assign(document.createElement("p"), { textContent: "当前浏览器不支持 WebGL" })); return; }
+    if (!navigator.gpu) { fallback(canvas); return; }
+    navigator.gpu.requestAdapter().then(function (adapter) {
+      if (!adapter) return null;
+      return adapter.requestDevice();
+    }).then(function (device) {
+      if (!device) { fallback(canvas); return; }
+      start(canvas, device);
+    }).catch(function (err) {
+      console.error("[HeroTorus] WebGPU 初始化失败：", err);
+      fallback(canvas);
+    });
+  }
 
-    function sh(type, src) {
-      var s = gl.createShader(type);
-      gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
-      return s;
-    }
-    var prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VSH));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FSH));
-    gl.linkProgram(prog); gl.useProgram(prog);
+  function start(canvas, device) {
+    var context = canvas.getContext("webgpu");
+    if (!context) { fallback(canvas); return; }
+    var format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device: device, format: format, alphaMode: "premultiplied" });
 
     var mesh = buildTorus(1.0, 0.42, 64, 28);
-    var pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, mesh.pos, gl.STATIC_DRAW);
-    var nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, mesh.nor, gl.STATIC_DRAW);
-    var tb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.tri, gl.STATIC_DRAW);
-    var lb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.line, gl.STATIC_DRAW);
 
-    var locP = gl.getAttribLocation(prog, "p"), locN = gl.getAttribLocation(prog, "n");
-    var uMVP = gl.getUniformLocation(prog, "mvp");
-    var uModel = gl.getUniformLocation(prog, "model");
-    var uWire = gl.getUniformLocation(prog, "wire");
+    function vbuf(data) {
+      var b = device.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+      device.queue.writeBuffer(b, 0, data);
+      return b;
+    }
+    function ibuf(data) {
+      var b = device.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST });
+      device.queue.writeBuffer(b, 0, data);
+      return b;
+    }
+    var posBuf = vbuf(mesh.pos), norBuf = vbuf(mesh.nor);
+    var triBuf = ibuf(mesh.tri), lineBuf = ibuf(mesh.line);
 
-    gl.enable(gl.DEPTH_TEST);
-    gl.clearColor(0, 0, 0, 0);
+    // uniform：40 个 float = 160 字节（mvp / model / wire）
+    var uniBuf = device.createBuffer({ size: 160, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    var uniData = new Float32Array(40);
+
+    var module = device.createShaderModule({ code: WGSL });
+    var bgl = device.createBindGroupLayout({
+      entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: "uniform" } }]
+    });
+    var pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [bgl] });
+
+    var vertexBuffers = [
+      { arrayStride: 12, attributes: [{ shaderLocation: 0, offset: 0, format: "float32x3" }] },
+      { arrayStride: 12, attributes: [{ shaderLocation: 1, offset: 0, format: "float32x3" }] }
+    ];
+
+    function makePipeline(topology) {
+      return device.createRenderPipeline({
+        layout: pipelineLayout,
+        vertex: { module: module, entryPoint: "vs", buffers: vertexBuffers },
+        fragment: { module: module, entryPoint: "fs", targets: [{ format: format }] },
+        primitive: { topology: topology, cullMode: "none" },
+        depthStencil: { format: "depth24plus", depthWriteEnabled: true, depthCompare: "less" }
+      });
+    }
+    var triPipeline = makePipeline("triangle-list");
+    var linePipeline = makePipeline("line-list");
+
+    var bindGroup = device.createBindGroup({
+      layout: bgl,
+      entries: [{ binding: 0, resource: { buffer: uniBuf } }]
+    });
+
+    // 深度纹理（随画布尺寸重建）
+    var depthTex = null, depthView = null;
+    function ensureDepth(w, h) {
+      if (depthTex && depthTex.width === w && depthTex.height === h) return;
+      if (depthTex) depthTex.destroy();
+      depthTex = device.createTexture({
+        size: [w, h], format: "depth24plus",
+        usage: GPUTextureUsage.RENDER_ATTACHMENT
+      });
+      depthView = depthTex.createView();
+    }
 
     // 交互状态
     var rx = 0.42, ry = 0.6, vy = 0.006, dragging = false, lx = 0, ly = 0;
@@ -134,14 +197,13 @@ var HeroTorus = (function () {
       var rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(1, rect.width * dpr);
       canvas.height = Math.max(1, rect.height * dpr);
+      ensureDepth(canvas.width, canvas.height);
     }
     window.addEventListener("resize", size);
     size();
 
     function frame() {
       if (!dragging) ry += vy;                 // 惯性自转
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       var model = mat4RotXY(rx, ry);
       var proj = mat4Perspective(0.7, canvas.width / canvas.height, 0.1, 10);
@@ -149,20 +211,34 @@ var HeroTorus = (function () {
       view[14] = -3.1;                         // 平移相机
       var mvp = mat4Mul(proj, mat4Mul(view, model));
 
-      gl.uniformMatrix4fv(uMVP, false, new Float32Array(mvp));
-      gl.uniformMatrix4fv(uModel, false, new Float32Array(model));
-      gl.uniform1f(uWire, wire ? 1 : 0);
+      uniData.set(mvp, 0);
+      uniData.set(model, 16);
+      uniData[32] = wire ? 1 : 0;
+      device.queue.writeBuffer(uniBuf, 0, uniData);
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.enableVertexAttribArray(locP); gl.vertexAttribPointer(locP, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.enableVertexAttribArray(locN); gl.vertexAttribPointer(locN, 3, gl.FLOAT, false, 0, 0);
+      ensureDepth(canvas.width, canvas.height);
 
-      if (wire) {
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lb);
-        gl.drawElements(gl.LINES, mesh.lineCount, gl.UNSIGNED_SHORT, 0);
-      } else {
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tb);
-        gl.drawElements(gl.TRIANGLES, mesh.triCount, gl.UNSIGNED_SHORT, 0);
-      }
+      var encoder = device.createCommandEncoder();
+      var pass = encoder.beginRenderPass({
+        colorAttachments: [{
+          view: context.getCurrentTexture().createView(),
+          clearValue: { r: 0, g: 0, b: 0, a: 0 },
+          loadOp: "clear", storeOp: "store"
+        }],
+        depthStencilAttachment: {
+          view: depthView, depthClearValue: 1.0,
+          depthLoadOp: "clear", depthStoreOp: "store"
+        }
+      });
+      pass.setPipeline(wire ? linePipeline : triPipeline);
+      pass.setBindGroup(0, bindGroup);
+      pass.setVertexBuffer(0, posBuf);
+      pass.setVertexBuffer(1, norBuf);
+      pass.setIndexBuffer(wire ? lineBuf : triBuf, "uint16");
+      pass.drawIndexed(wire ? mesh.lineCount : mesh.triCount);
+      pass.end();
+      device.queue.submit([encoder.finish()]);
+
       requestAnimationFrame(frame);
     }
     frame();
@@ -170,4 +246,3 @@ var HeroTorus = (function () {
 
   return { attach: attach };
 })();
-

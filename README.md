@@ -1,10 +1,10 @@
 # my-website — 个人技术网站
 
-展示技术文章、WebGL 在线 Demo、图片、视频与简历的纯静态个人网站。
-**零依赖**：不用 npm 包、不引 CDN，原生 HTML/CSS/JS + 原生 WebGL。
+展示技术文章、WebGPU 在线 Demo、图片、视频与简历的纯静态个人网站。
+**零依赖**：不用 npm 包、不引 CDN，原生 HTML/CSS/JS + 原生 WebGPU。
 
 > **v2 设计**（参考编辑部/杂志风）：米白纸感背景、衬线大标题、编号导航（01 文章 / 02 Demo / 03 画廊 / 04 简历）、
-> 首屏双卡片（左个人名片 + 右 WebGL 3D 展示卡：参数化圆环面，Phong 光照，材质/线框切换，可拖拽旋转）、
+> 首屏双卡片（左个人名片 + 右 WebGPU 3D 展示卡：参数化圆环面，Phong 光照，材质/线框切换，可拖拽旋转）、
 > 「当前」状态条、文章筛选胶囊 + 本地搜索、画廊长条入口、深色大圆角联系区。右上角可切换深色模式。
 
 ## 文章写法（Markdown + LaTeX + 代码高亮）
@@ -40,7 +40,7 @@ my-website/
 ├── articles/
 │   ├── hello-world.md  # 示例文章（Markdown + 公式 + 代码）
 │   └── template.md     # 干净模板（复制后改内容）
-├── demos.html          # WebGL demo 集合
+├── demos.html          # WebGPU demo 集合
 ├── gallery.html        # 图片 / 视频画廊
 ├── resume.html         # 简历
 ├── favicon.svg         # 站点图标
@@ -69,7 +69,7 @@ python -m http.server 8000
 ## 如何扩展
 
 - **加文章**：复制 `articles/template.md` → 写好 Markdown（可带 LaTeX 与代码块）→ 在 `articles.html` 加一张卡片，链接 `article.html?p=你的文件名` →（可选）在 `index.html` 的 01 文章区加卡片。
-- **加 WebGL demo**：在 `assets/js/demo-shaders.js` 里仿照 `demoRipple()` 写一个工厂函数（GLSL 片元着色器 + uniform 更新），在 `demos.html` 加一个 `<canvas>` + 调用 `attach()`。
+- **加 WebGPU demo**：在 `assets/js/demo-shaders.js` 里仿照 `demoRipple()` 写一个工厂函数（WGSL 片元着色器 + uniform 更新），在 `demos.html` 加一个 `<canvas>` + 调用 `attach()`。
 - **加图片/视频**：文件放 `media/`，把 `gallery.html` 里的占位 `<figure>` 换成 `<img>` / `<video>`。
 - **改主题色**：只动 `assets/css/main.css` 顶部的 `:root` 变量（`--accent` 等）。
 - **换域名文案**：全局搜索 `Your Name` / `you@example.com` / `github.com/yourname` 替换。
@@ -129,5 +129,5 @@ Settings → Pages → Custom domain 填域名 → 按提示在域名服务商�
 
 ## 性能与规范
 
-- `main.css` 单文件 < 9KB；着色器按需初始化，页面没有可见 canvas 就不会创建 GL 上下文。
+- `main.css` 单文件 < 9KB；着色器按需初始化，页面没有可见 canvas 就不会请求 WebGPU 设备与上下文。
 - 所有资源本地化，无第三方追踪；图片建议先压缩（如 squoosh）再放 `media/`，并加 `loading="lazy"`。

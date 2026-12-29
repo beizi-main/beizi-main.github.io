@@ -135,7 +135,7 @@ a { color: inherit; text-decoration: none; }
 .btn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 [data-theme="dark"] .btn.solid { color: #16181d; }
 
-/* WebGL 展示卡 */
+/* WebGPU 展示卡 */
 .demo-hero {
   background: linear-gradient(160deg, var(--sage) 0%, color-mix(in srgb, var(--sage-deep) 40%, var(--sage)) 100%);
   border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
